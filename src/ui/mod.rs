@@ -30,6 +30,8 @@ mod offline_playlists;
 mod pace;
 mod pages;
 mod palette;
+// Fork: Media Cover PiP in place of the mini player (ui/pip/).
+mod pip;
 mod playback;
 mod queue;
 mod ratings;
@@ -1949,6 +1951,7 @@ impl eframe::App for App {
             self.bring_back(ctx, wayland);
             self.actions.push(Action::OpenLink(link, false));
         }
+        pip::tick(self, ctx);
         for a in std::mem::take(&mut self.actions) {
             self.apply(a);
         }
@@ -1994,7 +1997,9 @@ impl eframe::App for App {
                 }
             }
         }
-        if let Some(on) = self.mini.take_request() {
+        if let Some(on) = self.mini.take_request()
+            && !pip::take_over(self, ctx, on)
+        {
             self.set_mini(ctx, on, now);
         }
         self.mini.tick(ctx, now);
